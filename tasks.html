@@ -1,0 +1,201 @@
+<header [icon]="icon()">
+  @if (title(); as title) {
+    <h1 header-title>
+      {{ title }}
+    </h1>
+  }
+</header>
+
+<div class="nav">
+  <tasks-filter [state]="filterState()" (filterChange)="onFilterChange($event)" />
+
+  <div class="paginator">
+    @if (isLoading()) {
+      <skeleton class="spacing" />
+    } @else if (tasksTotal() > 0) {
+      <mat-paginator
+        [length]="tasksTotal()"
+        [pageIndex]="pageState().pageIndex"
+        [pageSize]="pageState().pageSize"
+        [hidePageSize]="true"
+        [disabled]="isLoading()"
+        (page)="onPageChange($event)"
+      />
+    }
+  </div>
+
+  <div class="actions">
+    <button
+      mat-flat-button
+      color="primary"
+      (click)="openRedriveDialog()"
+    >
+      <mat-icon fontIcon="replay" />
+      Перезапустить
+    </button>
+  </div>
+</div>
+
+@if (!isLoading() && !hasError()) {
+  @if (tasks().length > 0) {
+    <table
+      mat-table
+      [dataSource]="tasks()"
+      matSort
+      [matSortActive]="sortState().active"
+      [matSortDirection]="sortState().direction"
+      matSortStart="desc"
+      matSortDisableClear
+      (matSortChange)="onSortChange($event)"
+    >
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Название, ID</th>
+        <td mat-cell *matCellDef="let item">
+          <div class="task-link">
+            <a class="link" [href]="'/tasks/' + item.id" target="_blank">
+              {{ item.id }}
+            </a>
+            <copy [content]="item.id" />
+          </div>
+          <div class="task-name">{{ item.name }}</div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="key">
+        <th mat-header-cell *matHeaderCellDef>Ключ</th>
+        <td mat-cell *matCellDef="let item">
+          {{ item.key }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="attempts">
+        <th mat-header-cell class="column-attempt" *matHeaderCellDef>Кол. повторов</th>
+        <td mat-cell class="column-attempt" *matCellDef="let item">
+          {{ item.attempts }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Статус</th>
+        <td mat-cell *matCellDef="let item">
+          <chip [type]="item.status | taskStatusType">{{ item.status }}</chip>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="scheduled_at">
+        <th
+          mat-header-cell
+          mat-sort-header
+          disableClear
+          *matHeaderCellDef
+        >
+          Следующий запуск
+        </th>
+        <td mat-cell class="column-date" *matCellDef="let item">
+          {{ item.scheduled_at | date: 'dd.MM.yyyy HH:mm' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="deadline_at">
+        <th
+          mat-header-cell
+          mat-sort-header
+          disableClear
+          *matHeaderCellDef
+        >
+          Дедлайн повторов
+        </th>
+        <td mat-cell class="column-date" *matCellDef="let item">
+          {{ item.deadline_at | date: 'dd.MM.yyyy HH:mm' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="created_at">
+        <th
+          mat-header-cell
+          mat-sort-header
+          disableClear
+          *matHeaderCellDef
+        >
+          Время создания
+        </th>
+        <td mat-cell class="column-date" *matCellDef="let item">
+          {{ item.created_at | date: 'dd.MM.yyyy HH:mm' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="updated_at">
+        <th
+          mat-header-cell
+          mat-sort-header
+          disableClear
+          *matHeaderCellDef
+        >
+          Время обновления
+        </th>
+        <td mat-cell class="column-date" *matCellDef="let item">
+          {{ item.updated_at | date: 'dd.MM.yyyy HH:mm' }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="deleted_at">
+        <th
+          mat-header-cell
+          mat-sort-header
+          disableClear
+          *matHeaderCellDef
+        >
+          Время удаления
+        </th>
+        <td mat-cell class="column-date" *matCellDef="let item">
+          {{ item.deleted_at | date: 'dd.MM.yyyy HH:mm' }}
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    </table>
+  } @else {
+    <note type="info">
+      <p>
+        Ничего не найдено
+      </p>
+    </note>
+  }
+}
+
+@if (isLoading()) {
+  <skeleton />
+  <hr class="skeleton-separator">
+  <skeleton />
+  <hr class="skeleton-separator">
+  <skeleton />
+  <hr class="skeleton-separator">
+  <skeleton />
+  <hr class="skeleton-separator">
+  <skeleton />
+  <hr class="skeleton-separator">
+  <skeleton />
+  <hr class="skeleton-separator">
+  <skeleton />
+  <hr class="skeleton-separator">
+  <skeleton />
+  <hr class="skeleton-separator">
+  <skeleton />
+  <hr class="skeleton-separator">
+  <skeleton />
+  <hr class="skeleton-separator">
+  <skeleton />
+}
+
+@if (hasError()) {
+  <note icon="error" type="error">
+    <p>
+      Не удалось загрузить задачи.
+      @if (error(); as message) {
+        {{ message }}
+      }
+    </p>
+    <button class="link" (click)="reload()">Загрузить задачи ещё раз</button>
+  </note>
+}
